@@ -1,524 +1,602 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tema 1</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Neubrutalism (High Contrast: #000000, #FFFFFF, Accent: #CCFF00) -->
-    <!-- Application Structure Plan: The SPA is designed as a thematic, single-page journey with a sticky top navigation for easy access to sections. The structure flows from the abstract (Pensamiento Computacional) to the concrete (Tipos de Datos), using interactive elements in each section to encourage user exploration. Sections include: 1. A hero intro. 2. An interactive stepper for the 5 steps of computational thinking. 3. Cards and a toggle for Algorithm definitions. 4. An interactive symbol gallery for Flowcharts. 5. A tabbed interface to compare Algorithm Types. 6. An interactive chart for Data Types. This structure was chosen to transform the static text document into an engaging, guided learning experience that promotes understanding through interaction rather than passive reading. -->
-    <!-- Visualization & Content Choices: 1. Pensamiento Computacional -> Goal: Organize -> Viz: Interactive Stepper (HTML/CSS/JS) -> Justification: Breaks down a multi-step process into digestible, user-controlled chunks. 2. Diagrama de Flujo Symbols -> Goal: Organize/Inform -> Viz: Interactive Symbol Gallery (HTML/CSS/JS) -> Justification: Creates an interactive reference where users can click a symbol (built with styled divs) to see its function, reinforcing visual learning. 3. Tipos de Algoritmos -> Goal: Compare -> Viz: Tabbed Diagrams (HTML/CSS/JS) -> Justification: Allows direct side-by-side comparison of different logical structures within the same UI space, now using Code Panda logic blocks. 4. Tipos de Datos -> Goal: Compare/Inform -> Viz: Interactive Pie Chart (Chart.js/Canvas) -> Justification: Visually represents the composition of data types. An interactive click event shows examples of each type, adding another layer of information. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 400px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 400px;
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
-        }
-        .flow-symbol {
-            transition: all 0.1s ease-in;
-            cursor: pointer;
-        }
-        .flow-symbol.active {
-            transform: translate(-3px, -3px) scale(1.05);
-            box-shadow: 4px 4px 0 0 #000000;
-        }
-        .rhombus {
-            width: 90px;
-            height: 90px;
-            transform: rotate(45deg);
-        }
-        .rhombus-text {
-            transform: rotate(-45deg);
-        }
-        .panda-decoration {
-            width: 100%;
-            height: auto;
-            border: 4px solid black;
-            border-radius: 8px;
-            box-shadow: 6px 6px 0 0 #000000;
-            object-fit: cover; /* CAMBIO CLAVE: Para que la imagen cubra el área y el borde se ajuste */
-            max-height: 400px; 
-            display: block;
-        }
-        /* Estilos para Flechas en Diagrama */
-        .flow-arrow-down {
-            height: 24px;
-            width: 1px;
-            background-color: transparent; /* Solo para espaciamiento */
-            position: relative;
-            margin: 4px auto;
-        }
-        .flow-arrow-down::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 8px solid #000000;
-        }
-        /* Estilo específico para la flecha de la galería de símbolos */
-        .gallery-arrow-box {
-            height: 80px;
-            width: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-            border: none !important; /* Quitar el borde principal del contenedor para la flecha */
-            background: none !important;
-        }
-        .gallery-arrow {
-            height: 60px;
-            width: 4px;
-            background-color: black;
-            position: relative;
-        }
-        .gallery-arrow::after {
-            content: '';
-            position: absolute;
-            bottom: -8px; 
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-top: 10px solid black;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos · Temario 1º y 2º ESO</title>
+<meta name="description" content="Tema de algoritmos: pensamiento computacional, algoritmos, diagramas de flujo, estructuras y tipos de datos. 1º ESO Ciencias de la Computación y 2º ESO Tecnología y Digitalización.">
+<!-- Estilo: Base neobrutalista (bloque neo-base copiado tal cual de digital-tools) + estilos propios del tema -->
+<style id="neo-base">
+/* ================= TOKENS ================= */
+:root{
+  --ink:#111;            /* texto y bordes */
+  --paper:#fff7e0;       /* fondo de página */
+  --white:#fff;
+  --yellow:#ffe14d;      /* acento principal / cabeceras */
+  --orange:#ff8a3d;      /* acción principal */
+  --cyan:#6ee7f9;        /* acción secundaria / info */
+  --lime:#a3e635;        /* correcto / éxito */
+  --pink:#ff7ab8;        /* error / peligro */
+  --violet:#c4b5fd;      /* extra / reto */
+  --muted:#555;
+  --bw:3px;              /* grosor de borde */
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --font:'Trebuchet MS','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --mono:ui-monospace,'Cascadia Code','SFMono-Regular',Consolas,'Courier New',monospace;
+}
+/* ================= BASE ================= */
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(#11111122 1px,transparent 1px);background-size:18px 18px;
+  line-height:1.5;min-height:100vh}
+h1,h2,h3,h4{font-weight:900;text-transform:uppercase;letter-spacing:-.4px;line-height:1.15}
+h1{font-size:clamp(1.5rem,4vw,2.2rem)} h2{font-size:clamp(1.25rem,3vw,1.6rem)} h3{font-size:1.1rem}
+p{margin:.5em 0} a{color:var(--ink);font-weight:800;text-decoration-thickness:3px;text-underline-offset:3px}
+a:hover{background:var(--yellow)}
+code,.mono{font-family:var(--mono)}
+code{overflow-wrap:anywhere;background:var(--white);border:2px solid var(--ink);padding:0 5px;font-size:.9em}
+:focus-visible{outline:4px solid var(--violet);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)} .grid>*{min-width:0} .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+/* ================= CABECERA ================= */
+.topbar{background:var(--yellow);border-bottom:4px solid var(--ink);padding:14px 20px}
+.topbar .inner{max-width:1100px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:48px;height:48px;background:var(--white);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font-size:1.6rem}
+.topbar .sub{font-size:.85rem;font-weight:700}
+/* ================= TARJETAS ================= */
+.card{background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);padding:18px}
+.card>h2,.card>h3{margin-bottom:10px}
+.card.yellow{background:var(--yellow)} .card.cyan{background:var(--cyan)} .card.pink{background:var(--pink)}
+.card.lime{background:var(--lime)} .card.violet{background:var(--violet)} .card.ink{background:var(--ink);color:var(--white)}
+.card.flat{box-shadow:none}
+.card.ink code{color:var(--ink)}
+/* ================= BOTONES ================= */
+.btn{font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;
+  background:var(--white);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);
+  padding:10px 18px;transition:transform .08s,box-shadow .08s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{background:#ddd;color:#777;box-shadow:none;cursor:not-allowed}
+.btn.primary{background:var(--orange)} .btn.secondary{background:var(--cyan)}
+.btn.success{background:var(--lime)} .btn.danger{background:var(--pink)} .btn.yellow{background:var(--yellow)}
+.btn.sm{padding:5px 10px;font-size:.8rem} .btn.lg{padding:14px 26px;font-size:1.1rem} .btn.block{width:100%}
+/* ================= ETIQUETAS / PÍLDORAS ================= */
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--white);border:var(--bw) solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);padding:3px 10px;font-weight:800;font-size:.85rem}
+.pill.yellow{background:var(--yellow)} .pill.lime{background:var(--lime)} .pill.pink{background:var(--pink)}
+.pill.cyan{background:var(--cyan)} .pill.violet{background:var(--violet)} .pill.orange{background:var(--orange)}
+.tag{display:inline-block;background:var(--yellow);border:var(--bw) solid var(--ink);padding:2px 10px;font-weight:900;font-size:.78rem;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+/* ================= FORMULARIOS ================= */
+label{display:block;font-weight:800;margin-bottom:4px}
+.input,select.input,textarea.input{font:inherit;width:100%;background:var(--white);color:var(--ink);
+  border:var(--bw) solid var(--ink);padding:9px 12px;border-radius:0}
+.input:focus{outline:none;box-shadow:4px 4px 0 var(--orange)}
+textarea.input{min-height:90px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
+.check input{appearance:none;width:24px;height:24px;border:var(--bw) solid var(--ink);background:var(--white);display:grid;place-content:center;cursor:pointer;flex:none}
+.check input:checked{background:var(--lime)} .check input:checked::after{content:"✓";font-weight:900;line-height:1}
+input[type=range]{width:100%;accent-color:var(--orange)}
+/* ================= PROGRESO ================= */
+.bar{height:24px;background:var(--white);border:var(--bw) solid var(--ink);position:relative;overflow:hidden}
+.bar>i{position:absolute;inset:0 auto 0 0;background:var(--orange);border-right:var(--bw) solid var(--ink);width:0;transition:width .3s}
+/* ================= AVISOS ================= */
+.note{border:var(--bw) solid var(--ink);padding:10px 14px;font-weight:700;background:var(--cyan)}
+.note.ok{background:var(--lime)} .note.warn{background:var(--yellow)} .note.error{background:var(--pink)} .note.info{background:var(--cyan)}
+/* ================= PASOS (stepper) ================= */
+.steps{display:flex;gap:6px;flex-wrap:wrap;background:var(--white);border-bottom:4px solid var(--ink);padding:10px 20px}
+.step{display:flex;gap:8px;align-items:center;padding:4px 10px;font-weight:800;font-size:.9rem;color:var(--muted)}
+.step b{display:grid;place-items:center;width:28px;height:28px;border:var(--bw) solid var(--ink);background:var(--white);color:var(--ink)}
+.step.active{color:var(--ink);background:#fff3cc} .step.active b{background:var(--orange);box-shadow:3px 3px 0 var(--ink)}
+.step.done b{background:var(--lime)}
+/* ================= PESTAÑAS ================= */
+.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:var(--bw) solid var(--ink)}
+.tab{font:inherit;font-weight:900;text-transform:uppercase;background:var(--white);border:var(--bw) solid var(--ink);border-bottom:0;margin-right:-3px;padding:8px 16px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--yellow)}
+.tabpanel{background:var(--white);border:var(--bw) solid var(--ink);border-top:0;padding:16px}
+/* ================= OPCIONES (tipo test) ================= */
+.opt{display:block;width:100%;text-align:left;font:inherit;font-weight:600;background:var(--white);color:var(--ink);
+  border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 14px;margin-bottom:10px;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--yellow)} .opt.good{background:var(--lime)} .opt.bad{background:var(--pink)}
+.opt:disabled{cursor:default}
+/* ================= TABLA ================= */
+table.t{width:100%;border-collapse:collapse;background:var(--white);border:var(--bw) solid var(--ink)}
+.t th{background:var(--yellow);text-transform:uppercase;text-align:left;font-weight:900}
+.t th,.t td{border:2px solid var(--ink);padding:8px 10px}
+.t tr:nth-child(even) td{background:#fffaf0}
+.scroll-x{overflow-x:auto}
+/* ================= TERMINAL / CÓDIGO ================= */
+.term{background:#0b0b0b;color:#e5e5e5;font-family:var(--mono);font-size:.9rem;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:12px 14px;white-space:pre-wrap;overflow-x:auto}
+.term .p{color:var(--lime)} .term .e{color:var(--pink)}
+/* ================= VENTANA FALSA (para simulaciones) ================= */
+.win{background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow)}
+.win>.bar-title{background:var(--ink);color:var(--white);padding:5px 10px;font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:center}
+.win>.bar-title i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--white)}
+.win>.body{padding:14px}
+/* ================= MODAL ================= */
+.modal-back{position:fixed;inset:0;background:rgba(17,17,17,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--white);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:22px;max-width:620px;width:100%;max-height:92vh;overflow:auto}
+/* ================= TÉRMINO (glosario) ================= */
+.term-w{background:var(--yellow);border-bottom:2px solid var(--ink);cursor:help;font-weight:700}
+/* ================= TOAST ================= */
+#toast{position:fixed;right:16px;bottom:16px;background:var(--lime);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:10px 16px;font-weight:900;z-index:60}
+/* ================= IMPRESIÓN ================= */
+@media print{body{background:#fff}.topbar,.steps,.btn,.no-print{display:none!important}.card{box-shadow:none}}
+@media (max-width:600px){.card{padding:14px}.topbar{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="tema-extra">
+/* ---- Estilos propios del tema ---- */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.topbar .inner{max-width:1100px}
+.secnav{position:sticky;top:0;z-index:40;background:var(--white);border-bottom:4px solid var(--ink)}
+.secnav .inner{max-width:1100px;margin:0 auto;display:flex;gap:8px;padding:10px 16px;overflow-x:auto;scrollbar-width:thin}
+.secnav a{flex:none;text-decoration:none;border:var(--bw) solid var(--ink);background:var(--white);padding:4px 12px;font-weight:900;font-size:.85rem;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+.secnav a b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border:2px solid var(--ink);background:var(--yellow);font-size:.8rem}
+.secnav a.on{background:var(--orange)}
+section.card{scroll-margin-top:76px}
+.sec-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.sec-num{flex:none;width:52px;height:52px;display:grid;place-items:center;font-size:1.6rem;font-weight:900;border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--yellow)}
+.lead{font-size:1.08rem;max-width:70ch}
+.pic{width:100%;max-width:340px;height:auto;display:block;border:var(--bw) solid var(--ink);box-shadow:var(--shadow);background:#1e2a44;margin:0 auto}
+.hero{display:grid;gap:22px;align-items:center;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.hero h2{font-size:clamp(1.8rem,5vw,3rem)}
+@media (max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media (max-width:720px){.side{grid-template-columns:minmax(0,1fr)}}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice .btn[aria-pressed=true]{background:var(--ink);color:var(--white);box-shadow:3px 3px 0 var(--orange)}
+.panel{margin-top:14px;min-height:90px}
+.panel h3{margin-bottom:6px}
+.ex{display:block;margin-top:8px;background:var(--white);border:2px solid var(--ink);padding:6px 10px;font-weight:700}
+.rules{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.rules .card h3{margin-bottom:8px}
+.vs{display:grid;gap:6px;margin-top:10px;font-size:.92rem}
+.vs span{border:2px solid var(--ink);padding:4px 8px;font-weight:700;background:var(--white)}
+.vs .no{background:#ffd6e8} .vs .si{background:#e4f8c4}
+.symbols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.sym{font:inherit;cursor:pointer;background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;text-transform:uppercase;font-size:.78rem;transition:transform .08s,box-shadow .08s}
+.sym:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.sym[aria-pressed=true]{background:var(--yellow)}
+.sym svg{width:110px;height:64px}
+.flow{display:flex;justify-content:center;margin-top:14px;overflow-x:auto}
+.flow svg{width:100%;max-width:460px;height:auto}
+.dtypes{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.game{margin-top:20px}
+.token{display:inline-block;font-family:var(--mono);font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900;background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:6px 22px;margin:10px 0}
+.score{font-weight:900}
+.quiz-q{font-weight:800;font-size:1.05rem;margin:6px 0 12px}
+.links{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.links a.btn{justify-content:flex-start;text-transform:none;font-size:1rem}
+footer{text-align:center;font-weight:700;font-size:.85rem;color:var(--muted);padding:0 16px 32px}
+a.btn{text-decoration:none}
+</style>
 </head>
-<body class="bg-[#FFFFFF] text-[#000000]">
+<body>
 
-    <header class="bg-[#CCFF00] border-b-4 border-black sticky top-0 z-50">
-        <nav id="main-nav" class="container mx-auto px-6 py-3 flex justify-between items-center font-extrabold">
-            <div class="text-2xl text-[#000000]">TEMA 1</div>
-            <div class="hidden md:flex space-x-2">
-                <a href="#pensamiento" class="nav-link hover:text-black p-2 border-2 border-transparent hover:bg-white hover:border-black transition-all duration-100">Pensamiento</a>
-                <a href="#algoritmo" class="nav-link hover:text-black p-2 border-2 border-transparent hover:bg-white hover:border-black transition-all duration-100">Algoritmo</a>
-                <a href="#diagrama" class="nav-link hover:text-black p-2 border-2 border-transparent hover:bg-white hover:border-black transition-all duration-100">Diagrama</a>
-                <a href="#tipos" class="nav-link hover:text-black p-2 border-2 border-transparent hover:bg-white hover:border-black transition-all duration-100">Tipos</a>
-                <a href="#datos" class="nav-link hover:text-black p-2 border-2 border-transparent hover:bg-white hover:border-black transition-all duration-100">Datos</a>
-            </div>
-        </nav>
-    </header>
+<header class="topbar">
+  <div class="inner">
+    <div class="logo">🐼</div>
+    <div>
+      <h1>Algoritmos</h1>
+      <div class="sub">Temario · 1º ESO Ciencias de la Computación · 2º ESO Tecnología y Digitalización</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn sm" href="https://profeka.github.io/digital-tools/">🧰 Herramientas</a>
+  </div>
+</header>
 
-    <main class="container mx-auto p-6">
+<nav class="secnav no-print" aria-label="Apartados del tema">
+  <div class="inner">
+    <a href="#pensamiento"><b>1</b>Pensamiento</a>
+    <a href="#algoritmo"><b>2</b>Algoritmo</a>
+    <a href="#diagrama"><b>3</b>Diagrama</a>
+    <a href="#estructuras"><b>4</b>Estructuras</a>
+    <a href="#datos"><b>5</b>Datos</a>
+    <a href="#repaso"><b>✓</b>Repaso</a>
+  </div>
+</nav>
 
-        <section id="inicio" class="text-center py-16 md:py-24 border-b-4 border-black mb-12 bg-white">
-            <h1 class="text-5xl md:text-7xl font-black text-[#000000] mb-4">LÓGICA Y ALGORITMOS</h1>
-            <p class="text-xl md:text-2xl max-w-4xl mx-auto font-bold">Conceptos fundamentales de la programación basados en la lógica de **Code Panda** y el juego **Panda Escape**.</p>
-            <div class="mt-8 max-w-sm mx-auto">
-                <!-- IMAGEN INICIO: T1-img/iniciopanda.png -->
-                <img src="T1-img/iniciopanda.png" alt="Panda Escape logo y un panda atrevido" class="panda-decoration" onerror="this.onerror=null;this.src='T1-img/iniciopanda.png'" />
-            </div>
-        </section>
+<main class="wrap grid">
 
-        <section id="pensamiento" class="py-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-[#000000] border-b-4 border-black inline-block pb-1">1. El Pensamiento Computacional</h2>
-                <p class="mt-4 max-w-2xl mx-auto font-medium">Es el proceso mental para resolver problemas. Se aplica para que nuestro Panda (o cualquier personaje) pueda superar obstáculos y escapar.</p>
-            </div>
-            <div id="steps-container" class="flex flex-col md:flex-row justify-center items-center md:items-start gap-4">
-            </div>
-            <div id="step-content" class="mt-8 bg-white p-6 border-4 border-black min-h-[120px] transition-opacity duration-500 font-medium text-center shadow-[4px_4px_0_#CCFF00]">
-            </div>
-            <div class="mt-8 max-w-xs mx-auto">
-                <!-- IMAGEN PENSAMIENTO: T1-img/pcompanda.png -->
-                 <img src="T1-img/pcompanda.png" alt="Panda con expresión pensativa" class="panda-decoration" onerror="this.onerror=null;this.src='T1-img/pcompanda.png'" />
-            </div>
-        </section>
+  <!-- ================= INICIO ================= -->
+  <section class="card yellow" id="inicio">
+    <div class="hero">
+      <div>
+        <span class="tag" style="background:var(--white)">Tema</span>
+        <h2 style="margin-top:12px">Lógica y algoritmos</h2>
+        <p class="lead">Antes de programar hay que <strong>pensar</strong>. En este tema verás cómo se resuelve un problema paso a paso, cómo se escribe un algoritmo, cómo se dibuja con un diagrama de flujo y qué datos usa.</p>
+        <p class="lead">Nos acompaña el panda de <strong>Escape Panda</strong>: cada vez que lo mueves por un nivel, estás escribiendo un algoritmo.</p>
+        <div class="row" style="margin-top:14px">
+          <a class="btn primary" href="#pensamiento">Empezar ➔</a>
+          <a class="btn" href="#repaso">Ir al repaso</a>
+        </div>
+      </div>
+      <img class="pic" src="T1-img/iniciopanda.webp" width="560" height="676" alt="El panda de Escape Panda saludando: «Inicio, aprende programación»">
+    </div>
+  </section>
 
-        <section id="algoritmo" class="py-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-[#000000] border-b-4 border-black inline-block pb-1">2. ¿Qué es un Algoritmo?</h2>
-                <p class="mt-4 max-w-2xl mx-auto font-medium">Es la secuencia de instrucciones que escribimos en **Code Panda** para que el personaje avance. Debe cumplir con estas tres reglas:</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-6 text-center">
-                <div class="bg-white p-6 border-4 border-black">
-                    <h3 class="text-2xl font-black text-[#CCFF00] bg-[#000000] inline-block px-2 py-1 mb-2">CONCRETO</h3>
-                    <p class="font-bold">Instrucciones claras. (Ej: `Avanzar(1)` es mejor que 'Mover un poco').</p>
-                </div>
-                <div class="bg-white p-6 border-4 border-black">
-                    <h3 class="text-2xl font-black text-[#CCFF00] bg-[#000000] inline-block px-2 py-1 mb-2">FINITO</h3>
-                    <p class="font-bold">Siempre debe terminar. (Ej: El Panda llega al **bambú**).</p>
-                </div>
-                <div class="bg-white p-6 border-4 border-black">
-                    <h3 class="text-2xl font-black text-[#CCFF00] bg-[#000000] inline-block px-2 py-1 mb-2">ORDENADO</h3>
-                    <p class="font-bold">Los pasos se ejecutan de principio a fin, sin saltos accidentales.</p>
-                </div>
-            </div>
-        </section>
+  <!-- ================= 1. PENSAMIENTO ================= -->
+  <section class="card" id="pensamiento">
+    <div class="sec-head"><div class="sec-num">1</div><h2>El pensamiento computacional</h2></div>
+    <div class="side">
+      <div>
+        <p class="lead">Es la forma de pensar que usamos para resolver un problema de manera que lo pueda hacer un ordenador (o nuestro panda). Tiene cinco pasos: pulsa cada uno.</p>
+        <div class="choice" id="steps" role="group" aria-label="Pasos del pensamiento computacional"></div>
+        <div class="note info panel" id="step-panel" aria-live="polite"></div>
+      </div>
+      <img class="pic" src="T1-img/pcompanda.webp" width="560" height="676" loading="lazy" alt="El panda pensando, con una nube de ideas: pensamiento computacional">
+    </div>
+  </section>
 
-        <section id="diagrama" class="py-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-[#000000] border-b-4 border-black inline-block pb-1">3. Diagrama de Flujo</h2>
-                <p class="mt-4 max-w-2xl mx-auto font-medium">La forma visual de planear los movimientos del Panda. Haz clic en cada símbolo para saber su significado en el mapa lógico.</p>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 items-center justify-items-center mb-8" id="symbols-container">
-            </div>
-            <div id="symbol-info" class="bg-white p-6 border-4 border-black text-center min-h-[100px] font-medium">
-                <h3 id="symbol-name" class="text-xl font-black text-[#000000]"></h3>
-                <p id="symbol-desc"></p>
-            </div>
-            <div class="mt-8 max-w-lg mx-auto">
-                <!-- IMAGEN DIAGRAMA DE FLUJO: T1-img/flujopanda.png -->
-                 <img src="T1-img/flujopanda.png" alt="Panda siguiendo un mapa o laberinto" class="panda-decoration" onerror="this.onerror=null;this.src='T1-img/flujopanda.png'" />
-            </div>
-        </section>
+  <!-- ================= 2. ALGORITMO ================= -->
+  <section class="card" id="algoritmo">
+    <div class="sec-head"><div class="sec-num">2</div><h2>¿Qué es un algoritmo?</h2></div>
+    <p class="lead">Un <strong>algoritmo</strong> es una lista de instrucciones ordenadas que resuelve un problema. Una receta de cocina, las indicaciones para llegar a un sitio o los bloques que colocas para mover al panda son algoritmos. Para que funcione, tiene que cumplir tres reglas:</p>
+    <div class="rules" style="margin-top:16px">
+      <div class="card flat lime">
+        <h3>🎯 Concreto</h3>
+        <p>Cada instrucción dice exactamente qué hacer. Nada de «un poco» o «por ahí».</p>
+        <div class="vs"><span class="no">✗ Muévete un poco</span><span class="si">✓ Avanza 1 casilla</span></div>
+      </div>
+      <div class="card flat cyan">
+        <h3>🏁 Finito</h3>
+        <p>Siempre termina. Tiene un final claro y no se queda repitiendo para siempre.</p>
+        <div class="vs"><span class="no">✗ Avanza sin parar</span><span class="si">✓ Avanza hasta llegar al bambú</span></div>
+      </div>
+      <div class="card flat violet">
+        <h3>🔢 Ordenado</h3>
+        <p>Los pasos van en un orden concreto. Si los cambias de sitio, el resultado cambia.</p>
+        <div class="vs"><span class="no">✗ Ponte los zapatos y luego los calcetines</span><span class="si">✓ Ponte los calcetines y luego los zapatos</span></div>
+      </div>
+    </div>
+  </section>
 
-        <section id="tipos" class="py-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-[#000000] border-b-4 border-black inline-block pb-1">4. Estructuras de Algoritmos (Ejemplo de Ropa)</h2>
-                <p class="mt-4 max-w-2xl mx-auto font-medium">Usamos estas tres estructuras lógicas para tareas cotidianas. El ejemplo es el proceso de vestirse por la mañana:</p>
-            </div>
-            <div class="bg-white p-6 border-4 border-black">
-                <div class="border-b-4 border-black">
-                    <nav id="tabs-nav" class="-mb-px flex space-x-2 md:space-x-6 font-bold" aria-label="Tabs">
-                    </nav>
-                </div>
-                <div id="tabs-content" class="py-6">
-                </div>
-            </div>
-        </section>
+  <!-- ================= 3. DIAGRAMA ================= -->
+  <section class="card" id="diagrama">
+    <div class="sec-head"><div class="sec-num">3</div><h2>El diagrama de flujo</h2></div>
+    <div class="side">
+      <div>
+        <p class="lead">Es un dibujo del algoritmo. Cada tipo de instrucción tiene su forma, y las flechas marcan el camino. Pulsa cada símbolo para ver para qué sirve.</p>
+        <div class="symbols" id="symbols" role="group" aria-label="Símbolos del diagrama de flujo"></div>
+        <div class="note info panel" id="symbol-panel" aria-live="polite"></div>
+      </div>
+      <img class="pic" src="T1-img/flujopanda.webp" width="560" height="676" loading="lazy" alt="Diagrama de flujo de colores con el panda recorriéndolo">
+    </div>
+  </section>
 
-        <section id="datos" class="py-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-[#000000] border-b-4 border-black inline-block pb-1">5. Tipos de Datos y la Información</h2>
-                <p class="mt-4 max-w-2xl mx-auto font-medium">Los datos son el contexto del juego. Un dato puede ser el nivel, o si hay un obstáculo enfrente. Estos se clasifican en:</p>
-            </div>
-             <div class="grid md:grid-cols-2 gap-8 items-center bg-white p-6 border-4 border-black">
-                <div id="data-info" class="min-h-[150px] font-medium md:col-span-2 text-center">
-                    <h3 class="text-xl font-black text-[#000000] mb-3">Clasificación de Datos</h3>
-                    <p class="mb-4">Aunque solo existen dos tipos principales, entender sus ejemplos en **Code Panda** es vital. Los datos son la base de las condiciones lógicas.</p>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-[#CCFF00] p-4 border-4 border-black text-left shadow-[4px_4px_0_#000000]">
-                            <h4 class="font-extrabold text-lg">DATOS NUMÉRICOS</h4>
-                            <p class="text-sm mt-1">Representados por cifras (enteros o decimales). Se usan en comparaciones lógicas.</p>
-                            <div class="text-sm bg-white p-2 border-2 border-black mt-2 font-bold">Ej: 3 (monedas recogidas), 5 (nivel de juego), 4 (bloques necesarios).</div>
-                        </div>
-                        <div class="bg-[#CCFF00] p-4 border-4 border-black text-left shadow-[4px_4px_0_#000000]">
-                            <h4 class="font-extrabold text-lg">DATOS ALFANUMÉRICOS</h4>
-                            <p class="text-sm mt-1">Formados por cualquier carácter (letras, números, símbolos). Se usan para etiquetas o mensajes.</p>
-                            <div class="text-sm bg-white p-2 border-2 border-black mt-2 font-bold">Ej: "Nivel 5", "Try Again", "North".</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-4 max-w-sm mx-auto md:col-span-2">
-                    <!-- IMAGEN TIPOS DE DATOS: T1-img/datospanda.png -->
-                    <img src="T1-img/datospanda.png" alt="Panda con bloques de datos y números" class="panda-decoration" onerror="this.onerror=null;this.src='T1-img/datospanda.png'" />
-                </div>
-            </div>
-        </section>
+  <!-- ================= 4. ESTRUCTURAS ================= -->
+  <section class="card" id="estructuras">
+    <div class="sec-head"><div class="sec-num">4</div><h2>Estructuras de un algoritmo</h2></div>
+    <p class="lead">Todos los algoritmos se construyen con tres estructuras. Las vemos con algo que haces cada mañana: <strong>vestirte</strong>.</p>
+    <div class="tabs" role="tablist" id="tabs" style="margin-top:16px"></div>
+    <div class="tabpanel" role="tabpanel" id="tabpanel" aria-live="polite"></div>
+  </section>
 
-    </main>
-    
-    <footer class="text-center py-6 bg-[#CCFF00] mt-16 border-t-4 border-black font-extrabold">
-        <p>¡Fin del Tema 1! El Algoritmo es la clave de tu escapada en Panda Escape.</p>
-    </footer>
+  <!-- ================= 5. DATOS ================= -->
+  <section class="card" id="datos">
+    <div class="sec-head"><div class="sec-num">5</div><h2>Los datos</h2></div>
+    <div class="side">
+      <div>
+        <p class="lead">Los <strong>datos</strong> son la información con la que trabaja el algoritmo: el nivel en el que estás, cuántas monedas llevas o si hay un obstáculo delante. Según lo que guardan, pueden ser:</p>
+        <div class="dtypes" style="margin-top:14px">
+          <div class="card flat yellow">
+            <h3>🔢 Numéricos</h3>
+            <p>Solo cifras, enteras o con decimales. Sirven para contar, calcular y comparar.</p>
+            <span class="ex mono">3 · 5 · 0 · 1.5</span>
+          </div>
+          <div class="card flat cyan">
+            <h3>🔤 Alfanuméricos</h3>
+            <p>Cualquier carácter: letras, números y símbolos. Se escriben entre comillas y sirven para nombres y mensajes.</p>
+            <span class="ex mono">"Hola" · "Nivel 5" · "Game Over"</span>
+          </div>
+          <div class="card flat lime">
+            <h3>✅ Lógicos</h3>
+            <p>Solo pueden valer <em>verdadero</em> o <em>falso</em>. Son la respuesta a las preguntas de los rombos.</p>
+            <span class="ex mono">verdadero · falso</span>
+          </div>
+        </div>
+      </div>
+      <img class="pic" src="T1-img/datospanda.webp" width="560" height="676" loading="lazy" alt="El panda rodeado de cubos con datos: números, textos y valores verdadero">
+    </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+    <div class="card flat violet game" id="clasifica">
+      <div class="row"><h3>🎮 ¿Qué tipo de dato es?</h3><span class="spacer"></span><span class="pill score">Aciertos: <span id="c-ok">0</span>/<span id="c-total">0</span></span></div>
+      <p id="c-hint">Mira el dato y elige su tipo. ¡Ojo con las comillas!</p>
+      <div style="text-align:center"><span class="token" id="c-token"></span></div>
+      <div class="choice" style="justify-content:center" id="c-buttons">
+        <button class="btn" data-t="num">🔢 Numérico</button>
+        <button class="btn" data-t="alfa">🔤 Alfanumérico</button>
+        <button class="btn" data-t="log">✅ Lógico</button>
+      </div>
+      <div class="note panel hidden" id="c-feedback" style="min-height:0"></div>
+    </div>
+  </section>
 
-            // --- DATA (Contenido del Reporte) ---
-            const data = {
-                pensamiento: [
-                    { title: '1. Abstracción', desc: 'Hacer deducciones e imaginar situaciones. (Ej: Pensar si el camino es seguro antes de mover al Panda).' },
-                    { title: '2. División', desc: 'Dividir el problema complejo del nivel en tareas pequeñas. (Ej: "Avanzar", "Girar", "Recoger Bambú").' },
-                    { title: '3. Identificación', desc: 'Definir los aspectos cruciales (datos, condicionantes, restricciones). (Ej: El bambú es la meta; evitar las trampas es un condicionante).' },
-                    { title: '4. Modelo', desc: 'Crear una solución. (Ej: Diseñar la secuencia de comandos en Code Panda).' },
-                    { title: '5. Ejecución', desc: 'La solución debe poder ser ejecutada. (Ej: Presionar el botón de "Play" para ver al Panda moverse).' }
-                ],
-                diagrama: [
-                    { name: 'Terminal', desc: 'Representa el comienzo o el fin del algoritmo.', shape: 'oval' },
-                    { name: 'Proceso', desc: 'Representa las acciones u operaciones que hay que realizar.', shape: 'rect' },
-                    { name: 'Entrada/Salida', desc: 'Se usa cuando se necesitan datos adicionales (entrada) o se presentan resultados (salida).', shape: 'parallelogram' },
-                    { name: 'Decisión', desc: 'Se utiliza cuando es necesario decidir entre dos o más opciones, señalando el camino a seguir.', shape: 'rhombus' },
-                    { name: 'Línea de Flujo', desc: 'Indica el orden y la dirección en que se desarrollan las acciones.', shape: 'arrow' }
-                ],
-                tipos: [
-                    { 
-                        name: 'Secuencial', 
-                        desc: 'Las instrucciones se ejecutan una tras otra, siguiendo el orden. No hay condiciones. (Ejemplo: Ponerse camiseta, Ponerse pantalón, Ponerse calcetines).',
-                        diagram: `
-                            <div class="flex flex-col items-center font-extrabold text-sm">
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Camiseta</div>
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Pantalón</div>
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Zapatos</div>
-                            </div>
-                        `
-                    },
-                    { 
-                        name: 'Selectivo', 
-                        desc: 'La acción se ejecuta solo si se cumple la condición. (Ejemplo simple sobre la sudadera).',
-                        diagram: `
-                            <div class="flex flex-col items-center font-extrabold text-sm">
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Camiseta</div>
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                
-                                <div class="w-24 h-24 bg-white border-4 border-black rhombus flex items-center justify-center shadow-[4px_4px_0_#000000]"><span class="rhombus-text text-xs font-black">¿Hace Frío?</span></div>
-                                
-                                <div class="flex justify-between w-64 md:w-80 mt-2">
-                                    <div class="flex flex-col items-center">
-                                        <div class="w-px h-6 bg-black relative after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0 after:border-l-4 after:border-l-transparent after:border-r-4 after:border-r-transparent after:border-t-8 after:border-t-black"></div>
-                                        <div class="w-20 border-b-4 border-black text-center text-xs pb-1 font-black">SÍ</div>
-                                        <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black mt-2 shadow-[4px_4px_0_#000000]">Ponerse Sudadera</div>
-                                    </div>
-                                    
-                                    <div class="flex flex-col items-center">
-                                        <div class="w-px h-6 bg-black relative after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0 after:border-l-4 after:border-l-transparent after:border-r-4 after:border-r-transparent after:border-t-8 after:border-t-black"></div>
-                                        <div class="w-20 border-b-4 border-black text-center text-xs pb-1 font-black">NO</div>
-                                        <div class="w-40 p-2 bg-white border-4 border-black mt-2 shadow-[4px_4px_0_#000000]">No hacer nada</div>
-                                    </div>
-                                </div>
-                                
-                                <div class="w-full h-8 relative">
-                                    <div class="absolute inset-x-0 top-1/2 h-px bg-black"></div>
-                                    <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-8 border-t-black"></div>
-                                </div>
-                                
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Zapatos</div>
-                            </div>
-                        `
-                    },
-                    { 
-                        name: 'Iterativo', 
-                        desc: 'Repetición de pasos usando bucles (Repetir N veces). (Ejemplo: Repetir(2 veces) Ponerse calcetín).',
-                        diagram: `
-                            <div class="flex flex-col items-center font-extrabold text-sm">
-                                <div class="p-4 border-4 border-dashed border-black shadow-[4px_4px_0px_#000000] bg-white w-48">
-                                    <div class="font-black text-center mb-2 text-[#000000]">REPETIR (2 veces)</div>
-                                    <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black font-extrabold shadow-[2px_2px_0px_#000000] mx-auto">Ponerse Calcetín</div>
-                                </div>
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Zapato Izquierdo</div>
-                            </div>
-                        `
-                    },
-                    { 
-                        name: 'Ejemplo Completo', 
-                        desc: 'Este es un algoritmo que combina las tres estructuras (Secuencial, Iterativo y Selectivo) para el proceso completo de vestirse.',
-                        diagram: `
-                            <div class="flex flex-col items-center font-extrabold text-sm">
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black rounded-full shadow-[4px_4px_0_#000000]">INICIO</div>
-                                
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Ropa Interior</div>
-                                
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Pantalón</div>
-                                
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Calcetines (Repetir 2 veces)</div>
-                                
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
-                                
-                                <div class="w-24 h-24 bg-white border-4 border-black rhombus flex items-center justify-center shadow-[4px_4px_0_#000000]"><span class="rhombus-text text-xs font-black">¿Hace Frío?</span></div>
-                                
-                                <div class="flex justify-between w-64 md:w-80 mt-2">
-                                    
-                                    <div class="flex flex-col items-center">
-                                        <div class="w-px h-6 bg-black relative after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0 after:border-l-4 after:border-l-transparent after:border-r-4 after:border-r-transparent after:border-t-8 after:border-t-black"></div>
-                                        <div class="w-20 border-b-4 border-black text-center text-xs pb-1 font-black">SÍ</div>
-                                        <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black mt-2 shadow-[4px_4px_0_#000000]">Ponerse Sudadera</div>
-                                    </div>
-                                    
-                                    <div class="flex flex-col items-center">
-                                        <div class="w-px h-6 bg-black relative after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0 after:border-l-4 after:border-l-transparent after:border-r-4 after:border-r-transparent after:border-t-8 after:border-t-black"></div>
-                                        <div class="w-20 border-b-4 border-black text-center text-xs pb-1 font-black">NO</div>
-                                        <div class="w-40 p-2 bg-white border-4 border-black mt-2 shadow-[4px_4px_0_#000000]">Ponerse Camiseta</div>
-                                    </div>
-                                </div>
-                                
-                                <div class="w-full h-8 relative">
-                                    <div class="absolute inset-x-0 top-1/2 h-px bg-black"></div>
-                                    <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-8 border-t-black"></div>
-                                </div>
-                                
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black shadow-[4px_4px_0_#000000]">Ponerse Zapatos</div>
-                                
-                                <div class="flow-arrow-down w-px bg-transparent"></div>
+  <!-- ================= REPASO ================= -->
+  <section class="card" id="repaso">
+    <div class="sec-head"><div class="sec-num" style="background:var(--lime)">✓</div><h2>Repaso</h2><span class="spacer"></span><span class="pill score" id="q-count"></span></div>
+    <div id="quiz"></div>
+  </section>
 
-                                <div class="w-40 p-2 bg-[#CCFF00] border-4 border-black rounded-full shadow-[4px_4px_0_#000000]">FIN</div>
-                            </div>
-                        `
-                    }
-                ],
-                datos: [
-                    { 
-                        name: 'Numéricos', 
-                        desc: 'Representados por cifras. Pueden ser enteros o decimales. Se usan en comparaciones.', 
-                        examples: '<b>Enteros:</b> 10 (monedas), 5 (nivel de bambú), 0 (niveles de lava)<br><b>Decimales:</b> 1.5 (velocidad de movimiento)'
-                    },
-                    { 
-                        name: 'Alfanuméricos', 
-                        desc: 'Formados por cualquier tipo de carácter (letras, números, símbolos). Se usan para etiquetas o mensajes.',
-                        examples: '<b>Ejemplos:</b> "Nivel 5", "Game Over", "Si(HayTrampa)"'
-                    }
-                ]
-            };
+  <!-- ================= PRACTICA ================= -->
+  <section class="card ink">
+    <h2 style="margin-bottom:14px">Practica lo que has aprendido</h2>
+    <div class="links">
+      <a class="btn" href="https://profeka.github.io/games/pandaesc.html">🐼 Escape Panda</a>
+      <a class="btn" href="https://profeka.github.io/digital-tools/flow_dig.html">🔀 Diagramas de flujo</a>
+      <a class="btn" href="https://profeka.github.io/digital-tools/diagrama_lapiz_2eso.html">✏️ Diagrama del lápiz</a>
+    </div>
+  </section>
 
-            // --- NAVEGACIÓN (Fix del menú roto) ---
-            document.querySelectorAll('.nav-link').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const targetId = this.getAttribute('href');
-                    const targetElement = document.querySelector(targetId);
-                    if (targetElement) {
-                         window.scrollTo({
-                            top: targetElement.offsetTop - document.getElementById('main-nav').offsetHeight,
-                            behavior: 'smooth'
-                        });
-                    }
-                });
-            });
+</main>
 
+<footer>Tema de algoritmos · <code>temario</code> · estilo neobrutalista de <code>digital-tools</code></footer>
 
-            // --- SECCIÓN 1: PENSAMIENTO COMPUTACIONAL ---
-            const stepsContainer = document.getElementById('steps-container');
-            const stepContent = document.getElementById('step-content');
-            let activeStep = 0;
+<script>
+/* =====================================================================
+   CONTENIDO
+   ===================================================================== */
+const PASOS = [
+  { t:'Abstracción', d:'Quedarte con lo importante del problema e imaginar qué puede pasar.', e:'Antes de mover al panda, miras el mapa y piensas si el camino es seguro.' },
+  { t:'Descomposición', d:'Dividir un problema grande en tareas pequeñas, más fáciles de resolver.', e:'Pasar el nivel = avanzar + girar + recoger el bambú.' },
+  { t:'Identificación', d:'Encontrar los datos, las condiciones y las restricciones del problema.', e:'El bambú es la meta; las trampas hay que evitarlas.' },
+  { t:'Modelo', d:'Diseñar la solución: el algoritmo.', e:'Colocar los bloques en orden para que el panda haga el recorrido.' },
+  { t:'Ejecución', d:'Probar la solución y comprobar si funciona. Si falla, se corrige y se vuelve a probar.', e:'Pulsar ▶ y ver si el panda llega al bambú.' },
+];
 
-            data.pensamiento.forEach((step, index) => {
-                const stepElement = document.createElement('button');
-                // FIX: Cambiado text-black a text-white para el botón activo.
-                stepElement.className = `step-btn border-4 border-black p-3 w-full md:w-auto text-left transition-colors duration-300 font-extrabold ${index === 0 ? 'bg-[#000000] text-white shadow-[4px_4px_0_#CCFF00]' : 'bg-white text-black hover:bg-[#CCFF00] hover:text-black shadow-[4px_4px_0_#000000]'}`;
-                stepElement.textContent = step.title;
-                stepElement.dataset.index = index;
-                stepsContainer.appendChild(stepElement);
-            });
+const SIMBOLOS = [
+  { n:'Inicio / Fin', d:'Marca dónde empieza y dónde termina el algoritmo. Todo diagrama tiene un inicio y un fin.', e:'INICIO, FIN', shape:'term' },
+  { n:'Proceso', d:'Una acción u operación que hay que hacer.', e:'Avanzar 1 casilla · Ponerse la camiseta', shape:'proc' },
+  { n:'Entrada / Salida', d:'Pedir un dato (entrada) o mostrar un resultado (salida).', e:'Leer el nombre · Mostrar «¡Has ganado!»', shape:'io' },
+  { n:'Decisión', d:'Una pregunta que se responde con sí o no. Según la respuesta, el camino se divide en dos.', e:'¿Hay un muro delante?', shape:'dec' },
+  { n:'Línea de flujo', d:'Une los símbolos e indica en qué orden se hacen las acciones.', e:'Siempre con punta de flecha', shape:'arrow' },
+];
 
-            function updateStepContent(index) {
-                stepContent.style.opacity = '0';
-                setTimeout(() => {
-                    stepContent.innerHTML = `<p>${data.pensamiento[index].desc}</p>`;
-                    stepContent.style.opacity = '1';
-                }, 300);
-                document.querySelectorAll('.step-btn').forEach(btn => {
-                    btn.classList.remove('bg-[#000000]', 'text-white', 'shadow-[4px_4px_0_#CCFF00]');
-                    btn.classList.add('bg-white', 'text-black', 'shadow-[4px_4px_0_#000000]', 'hover:bg-[#CCFF00]', 'hover:text-black');
-                });
-                const activeBtn = document.querySelector(`.step-btn[data-index="${index}"]`);
-                activeBtn.classList.add('bg-[#000000]', 'text-white', 'shadow-[4px_4px_0_#CCFF00]');
-                activeBtn.classList.remove('bg-white', 'hover:bg-[#CCFF00]', 'hover:text-black', 'shadow-[4px_4px_0_#000000]');
-            }
+const DATOS = [
+  ['42','num','Solo cifras: es numérico.'],
+  ['"Hola"','alfa','Va entre comillas: es alfanumérico.'],
+  ['verdadero','log','Solo puede ser verdadero o falso: es lógico.'],
+  ['3.5','num','Un número con decimales sigue siendo numérico.'],
+  ['"42"','alfa','¡Trampa! Lleva comillas, así que es un texto: alfanumérico.'],
+  ['falso','log','Es la respuesta a una pregunta de sí/no: lógico.'],
+  ['"Nivel 5"','alfa','Mezcla letras y números entre comillas: alfanumérico.'],
+  ['0','num','El cero también es un número.'],
+  ['"falso"','alfa','¡Trampa! Entre comillas es solo una palabra: alfanumérico.'],
+  ['"@panda_99"','alfa','Letras, números y símbolos entre comillas: alfanumérico.'],
+];
 
-            stepsContainer.addEventListener('click', e => {
-                if (e.target.classList.contains('step-btn')) {
-                    const index = parseInt(e.target.dataset.index, 10);
-                    activeStep = index;
-                    updateStepContent(index);
-                }
-            });
+const PREGUNTAS = [
+  { q:'¿Qué es un algoritmo?', o:['Un programa de ordenador muy largo','Una lista ordenada de instrucciones que resuelve un problema','Un dibujo con flechas','Un tipo de dato'], a:1,
+    x:'Un algoritmo es una lista de pasos ordenados. Puede estar en un papel, en un diagrama o en un programa.' },
+  { q:'«Muévete un poco hacia allí». ¿Qué regla NO cumple esta instrucción?', o:['Concreto','Finito','Ordenado'], a:0,
+    x:'«Un poco» y «allí» no son exactos: la instrucción no es concreta.' },
+  { q:'¿Qué símbolo usarías para la pregunta «¿Hay un muro delante?»?', o:['Rectángulo (proceso)','Óvalo (inicio/fin)','Rombo (decisión)','Paralelogramo (entrada/salida)'], a:2,
+    x:'Las preguntas de sí o no van en un rombo, que tiene dos salidas.' },
+  { q:'«Repetir 4 veces: avanzar». ¿Qué estructura es?', o:['Secuencial','Selectiva','Iterativa'], a:2,
+    x:'Repetir es iterar: es una estructura iterativa (un bucle).' },
+  { q:'«Si llueve, coge el paraguas». ¿Qué estructura es?', o:['Secuencial','Selectiva','Iterativa'], a:1,
+    x:'La acción solo se hace si se cumple la condición: es selectiva.' },
+  { q:'¿De qué tipo es el dato "2026"?', o:['Numérico','Alfanumérico','Lógico'], a:1,
+    x:'Va entre comillas, así que es un texto: alfanumérico.' },
+  { q:'¿En qué paso del pensamiento computacional divides el problema en partes pequeñas?', o:['Abstracción','Descomposición','Ejecución'], a:1,
+    x:'Descomponer es dividir un problema grande en tareas más pequeñas.' },
+];
 
-            updateStepContent(0);
+/* =====================================================================
+   DIAGRAMAS (SVG)
+   ===================================================================== */
+const C = { ink:'#111', term:'#a3e635', proc:'#ffe14d', dec:'#6ee7f9', io:'#c4b5fd' };
+const FONT = `font-family="Trebuchet MS,Segoe UI,Arial,sans-serif" font-weight="800"`;
+const escT = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
-            // --- SECCIÓN 3: DIAGRAMA DE FLUJO ---
-            const symbolsContainer = document.getElementById('symbols-container');
-            const symbolName = document.getElementById('symbol-name');
-            const symbolDesc = document.getElementById('symbol-desc');
-            
-            data.diagrama.forEach((symbol, index) => {
-                const symbolWrapper = document.createElement('div');
-                // Uso de la clase gallery-arrow-box para la flecha de la galería
-                const isArrow = symbol.shape === 'arrow';
-                symbolWrapper.className = `flex items-center justify-center flow-symbol w-28 h-28 border-4 border-black bg-white ${isArrow ? 'gallery-arrow-box' : ''}`;
-                symbolWrapper.dataset.index = index;
-                symbolWrapper.style.transform = `translate(0, 0)`;
+function svgText(x, y, t, size=15){
+  const lines = String(t).split('\n');
+  const y0 = y - (lines.length-1)*size*0.6;
+  return lines.map((l,i)=>`<text x="${x}" y="${y0+i*size*1.2}" text-anchor="middle" dominant-baseline="central" font-size="${size}" ${FONT} fill="${C.ink}">${escT(l)}</text>`).join('');
+}
+const node = {
+  term:(x,y,t,w=150,h=40)=>`<rect x="${x-w/2+4}" y="${y+4}" width="${w}" height="${h}" rx="${h/2}" fill="${C.ink}"/><rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${C.term}" stroke="${C.ink}" stroke-width="3"/>${svgText(x,y+h/2,t)}`,
+  proc:(x,y,t,w=190,h=44)=>`<rect x="${x-w/2+4}" y="${y+4}" width="${w}" height="${h}" fill="${C.ink}"/><rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" fill="${C.proc}" stroke="${C.ink}" stroke-width="3"/>${svgText(x,y+h/2,t)}`,
+  io:(x,y,t,w=190,h=44)=>{const s=16,p=(dx,dy)=>`${x-w/2+s+dx},${y+dy} ${x+w/2+dx},${y+dy} ${x+w/2-s+dx},${y+h+dy} ${x-w/2+dx},${y+h+dy}`;
+    return `<polygon points="${p(4,4)}" fill="${C.ink}"/><polygon points="${p(0,0)}" fill="${C.io}" stroke="${C.ink}" stroke-width="3"/>${svgText(x,y+h/2,t)}`;},
+  dec:(x,y,t,w=170,h=76)=>{const p=(dx,dy)=>`${x+dx},${y+dy} ${x+w/2+dx},${y+h/2+dy} ${x+dx},${y+h+dy} ${x-w/2+dx},${y+h/2+dy}`;
+    return `<polygon points="${p(4,4)}" fill="${C.ink}"/><polygon points="${p(0,0)}" fill="${C.dec}" stroke="${C.ink}" stroke-width="3"/>${svgText(x,y+h/2,t,14)}`;},
+};
+const line = (pts) => `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${C.ink}" stroke-width="3" marker-end="url(#ah)"/>`;
+const label = (x,y,t) => `<rect x="${x-18}" y="${y-12}" width="36" height="24" fill="#fff" stroke="${C.ink}" stroke-width="2"/>${svgText(x,y,t,13)}`;
+const svg = (w,h,body,title) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escT(title)}" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C.ink}"/></marker></defs>${body}</svg>`;
 
-                let shapeHtml = '';
-                switch(symbol.shape) {
-                    case 'oval':
-                        shapeHtml = `<div class="w-24 h-16 bg-[#CCFF00] border-2 border-black rounded-full flex items-center justify-center p-2 text-xs font-semibold">${symbol.name}</div>`;
-                        break;
-                    case 'rect':
-                        shapeHtml = `<div class="w-24 h-14 bg-[#CCFF00] border-2 border-black flex items-center justify-center p-2 text-xs font-semibold">${symbol.name}</div>`;
-                        break;
-                    case 'parallelogram':
-                        shapeHtml = `<div class="w-24 h-14 bg-[#CCFF00] border-2 border-black -skew-x-12 flex items-center justify-center p-2 text-xs font-semibold"><span class="skew-x-12">${symbol.name}</span></div>`;
-                        break;
-                    case 'rhombus':
-                         shapeHtml = `<div class="rhombus bg-[#CCFF00] border-2 border-black flex items-center justify-center p-2"><span class="rhombus-text text-xs font-semibold">${symbol.name}</span></div>`;
-                        break;
-                    case 'arrow':
-                        // CAMBIO CLAVE: Usar la nueva clase para el símbolo de la flecha
-                        shapeHtml = `<div class="gallery-arrow"></div>`;
-                        break;
-                }
-                symbolWrapper.innerHTML = shapeHtml;
-                symbolsContainer.appendChild(symbolWrapper);
-            });
-            
-            function updateSymbolInfo(index) {
-                document.querySelectorAll('.flow-symbol').forEach(el => el.classList.remove('active'));
-                const activeEl = document.querySelector(`.flow-symbol[data-index="${index}"]`);
-                if(activeEl) activeEl.classList.add('active');
+/* Cada diagrama: x central = cx; las flechas van del borde inferior de un nodo al superior del siguiente */
+function dSecuencial(){
+  const cx=200; return svg(400,410,[
+    node.term(cx,10,'INICIO'), line([[cx,50],[cx,82]]),
+    node.proc(cx,84,'Ponerse la camiseta'), line([[cx,128],[cx,162]]),
+    node.proc(cx,164,'Ponerse el pantalón'), line([[cx,208],[cx,242]]),
+    node.proc(cx,244,'Ponerse los zapatos'), line([[cx,288],[cx,322]]),
+    node.term(cx,324,'FIN'),
+  ].join(''),'Diagrama secuencial: inicio, camiseta, pantalón, zapatos, fin');
+}
+function dSelectivo(){
+  const cx=150, rx=345; return svg(460,500,[
+    node.term(cx,10,'INICIO'), line([[cx,50],[cx,82]]),
+    node.proc(cx,84,'Ponerse la camiseta'), line([[cx,128],[cx,160]]),
+    node.dec(cx,162,'¿Hace frío?'),
+    line([[cx+85,200],[rx,200],[rx,252]]), label(cx+120,200,'SÍ'),
+    node.proc(rx,254,'Ponerse\nla sudadera',170,52), line([[rx,306],[rx,340],[cx+3,340]]),
+    line([[cx,238],[cx,372]]), label(cx,290,'NO'),
+    node.proc(cx,374,'Ponerse los zapatos'), line([[cx,418],[cx,448]]),
+    node.term(cx,450,'FIN'),
+  ].join(''),'Diagrama selectivo: si hace frío, ponerse la sudadera');
+}
+function dIterativo(){
+  const cx=230; return svg(440,420,[
+    node.term(cx,10,'INICIO'), line([[cx,50],[cx,82]]),
+    node.proc(cx,84,'Ponerse un calcetín'), line([[cx,128],[cx,160]]),
+    node.dec(cx,162,'¿Llevo los 2?'),
+    line([[cx-85,200],[40,200],[40,106],[cx-98,106]]), label(85,200,'NO'),
+    line([[cx,238],[cx,274]]), label(cx+32,256,'SÍ'),
+    node.proc(cx,276,'Ponerse los zapatos'), line([[cx,320],[cx,352]]),
+    node.term(cx,354,'FIN'),
+  ].join(''),'Diagrama iterativo: ponerse un calcetín hasta llevar los dos');
+}
+function dCompleto(){
+  const cx=210, rx=405; return svg(500,810,[
+    node.term(cx,10,'INICIO'), line([[cx,50],[cx,82]]),
+    node.proc(cx,84,'Ponerse la ropa interior'), line([[cx,128],[cx,160]]),
+    node.proc(cx,162,'Ponerse la camiseta'), line([[cx,206],[cx,238]]),
+    node.proc(cx,240,'Ponerse el pantalón'), line([[cx,284],[cx,316]]),
+    node.proc(cx,318,'Ponerse un calcetín'), line([[cx,362],[cx,392]]),
+    node.dec(cx,394,'¿Llevo los 2?'),
+    line([[cx-85,432],[30,432],[30,340],[cx-98,340]]), label(70,432,'NO'),
+    line([[cx,470],[cx,500]]), label(cx+32,485,'SÍ'),
+    node.dec(cx,502,'¿Hace frío?'),
+    line([[cx+85,540],[rx,540],[rx,580]]), label(cx+118,540,'SÍ'),
+    node.proc(rx,582,'Ponerse\nla sudadera',160,52), line([[rx,634],[rx,656],[cx+3,656]]),
+    line([[cx,578],[cx,676]]), label(cx,615,'NO'),
+    node.proc(cx,678,'Ponerse los zapatos'), line([[cx,722],[cx,752]]),
+    node.term(cx,754,'FIN'),
+  ].join(''),'Algoritmo completo para vestirse');
+}
 
-                symbolName.textContent = data.diagrama[index].name;
-                symbolDesc.textContent = data.diagrama[index].desc;
-            }
+const ESTRUCTURAS = [
+  { n:'Secuencial', d:'Las instrucciones se hacen <strong>una detrás de otra</strong>, siempre en el mismo orden y sin preguntas.', s:dSecuencial },
+  { n:'Selectiva', d:'Hay una <strong>pregunta</strong> (rombo). Según la respuesta, se hace una cosa o no. Después, los dos caminos se juntan.', s:dSelectivo },
+  { n:'Iterativa', d:'Se <strong>repite</strong> una acción mientras no se cumpla la condición. La flecha que vuelve hacia arriba forma un <strong>bucle</strong>.', s:dIterativo },
+  { n:'Todo junto', d:'Un algoritmo real mezcla las tres: pasos seguidos (secuencial), un bucle para los calcetines (iterativa) y una pregunta por el frío (selectiva).', s:dCompleto },
+];
 
-            symbolsContainer.addEventListener('click', e => {
-                const symbolEl = e.target.closest('.flow-symbol');
-                if (symbolEl) {
-                    updateSymbolInfo(symbolEl.dataset.index);
-                }
-            });
-            updateSymbolInfo(0);
+/* Iconos de los símbolos */
+const SYM_SVG = {
+  term:`<svg viewBox="0 0 110 64"><rect x="10" y="14" width="90" height="36" rx="18" fill="${C.term}" stroke="${C.ink}" stroke-width="3"/></svg>`,
+  proc:`<svg viewBox="0 0 110 64"><rect x="12" y="12" width="86" height="40" fill="${C.proc}" stroke="${C.ink}" stroke-width="3"/></svg>`,
+  io:`<svg viewBox="0 0 110 64"><polygon points="26,12 98,12 84,52 12,52" fill="${C.io}" stroke="${C.ink}" stroke-width="3"/></svg>`,
+  dec:`<svg viewBox="0 0 110 64"><polygon points="55,4 100,32 55,60 10,32" fill="${C.dec}" stroke="${C.ink}" stroke-width="3"/></svg>`,
+  arrow:`<svg viewBox="0 0 110 64"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.ink}"/></marker></defs><line x1="14" y1="32" x2="94" y2="32" stroke="${C.ink}" stroke-width="4" marker-end="url(#ah2)"/></svg>`,
+};
 
-            // --- SECCIÓN 4: TIPOS DE ALGORITMOS ---
-            const tabsNav = document.getElementById('tabs-nav');
-            const tabsContent = document.getElementById('tabs-content');
+/* =====================================================================
+   LÓGICA
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-            data.tipos.forEach((tab, index) => {
-                const tabButton = document.createElement('a');
-                tabButton.href = "#";
-                tabButton.dataset.index = index;
-                tabButton.className = `tab-btn whitespace-nowrap py-4 px-1 border-b-4 font-black text-lg ${index === 0 ? 'border-[#000000] text-[#000000] bg-[#CCFF00] px-4' : 'border-transparent text-gray-700 hover:text-black hover:border-black'}`;
-                tabButton.textContent = tab.name;
-                tabsNav.appendChild(tabButton);
-            });
+/* Botonera genérica: crea botones y marca el pulsado */
+function pressGroup(box, items, makeBtn, onPick){
+  items.forEach((it,i) => {
+    const b = makeBtn(it,i);
+    b.onclick = () => { box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); onPick(i); };
+    box.appendChild(b);
+  });
+  box.querySelector('button').click();
+}
 
-            function updateTabContent(index) {
-                tabsContent.innerHTML = `<p class="mb-4 font-medium">${data.tipos[index].desc}</p><div class="flex justify-center">${data.tipos[index].diagram}</div>`;
-                document.querySelectorAll('.tab-btn').forEach(btn => {
-                    btn.className = 'tab-btn whitespace-nowrap py-4 px-1 border-b-4 font-black text-lg border-transparent text-gray-700 hover:text-black hover:border-black transition-all duration-100';
-                });
-                const activeBtn = document.querySelector(`.tab-btn[data-index="${index}"]`);
-                activeBtn.className = 'tab-btn whitespace-nowrap py-4 px-1 border-b-4 font-black text-lg border-[#000000] text-[#000000] bg-[#CCFF00] px-4';
-            }
-            
-            tabsNav.addEventListener('click', e => {
-                e.preventDefault();
-                if (e.target.classList.contains('tab-btn')) {
-                    updateTabContent(e.target.dataset.index);
-                }
-            });
-            updateTabContent(0);
+/* 1. Pasos */
+pressGroup($('#steps'), PASOS, (p,i) => {
+  const b = document.createElement('button'); b.className='btn sm'; b.textContent = `${i+1}. ${p.t}`; return b;
+}, i => { const p = PASOS[i]; $('#step-panel').innerHTML = `<h3>${i+1}. ${esc(p.t)}</h3><p>${esc(p.d)}</p><span class="ex">🐼 ${esc(p.e)}</span>`; });
 
-        });
-    </script>
+/* 3. Símbolos */
+pressGroup($('#symbols'), SIMBOLOS, s => {
+  const b = document.createElement('button'); b.className='sym'; b.innerHTML = SYM_SVG[s.shape] + esc(s.n); return b;
+}, i => { const s = SIMBOLOS[i]; $('#symbol-panel').innerHTML = `<h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><span class="ex">Ejemplo: ${esc(s.e)}</span>`; });
+
+/* 4. Pestañas */
+(function(){
+  const nav = $('#tabs'), panel = $('#tabpanel');
+  ESTRUCTURAS.forEach((t,i) => {
+    const b = document.createElement('button');
+    b.className='tab'; b.role='tab'; b.textContent=t.n; b.setAttribute('aria-selected', i===0);
+    b.onclick = () => { nav.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===b)); show(i); };
+    nav.appendChild(b);
+  });
+  function show(i){ const t = ESTRUCTURAS[i]; panel.innerHTML = `<p class="lead">${t.d}</p><div class="flow">${t.s()}</div>`; }
+  show(0);
+})();
+
+/* 5. Juego de clasificar datos */
+(function(){
+  let order = [], pos = 0, ok = 0, total = 0, locked = false;
+  const NAMES = { num:'numérico', alfa:'alfanumérico', log:'lógico' };
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  function next(){
+    if (pos >= order.length) { order = shuffle(DATOS.map((_,i)=>i)); pos = 0; }
+    $('#c-token').textContent = DATOS[order[pos]][0];
+    $('#c-feedback').classList.add('hidden'); locked = false;
+    $('#c-buttons').querySelectorAll('button').forEach(b => b.disabled = false);
+  }
+  $('#c-buttons').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || locked) return;
+    locked = true;
+    const [, tipo, why] = DATOS[order[pos]];
+    const good = b.dataset.t === tipo;
+    total++; if (good) ok++;
+    $('#c-ok').textContent = ok; $('#c-total').textContent = total;
+    const fb = $('#c-feedback');
+    fb.className = 'note panel ' + (good ? 'ok' : 'error');
+    fb.style.minHeight = '0';
+    fb.innerHTML = `${good ? '✔ ¡Bien!' : '✘ Era <strong>'+NAMES[tipo]+'</strong>.'} ${esc(why)} <button class="btn sm" style="margin-left:8px" id="c-next">Siguiente ➔</button>`;
+    $('#c-buttons').querySelectorAll('button').forEach(x => x.disabled = true);
+    $('#c-next').onclick = () => { pos++; next(); };
+  });
+  next();
+})();
+
+/* Repaso */
+(function(){
+  const box = $('#quiz'); let i = 0, ok = 0;
+  function render(){
+    if (i >= PREGUNTAS.length){
+      const nota = Math.round(ok/PREGUNTAS.length*10*10)/10;
+      const cls = ok === PREGUNTAS.length ? 'ok' : ok >= PREGUNTAS.length/2 ? 'warn' : 'error';
+      box.innerHTML = `<div class="note ${cls}" style="text-align:center;padding:20px">
+        <h3 style="font-size:1.4rem">${ok === PREGUNTAS.length ? '🏆 ¡Perfecto!' : ok >= PREGUNTAS.length/2 ? '👍 ¡Bien hecho!' : '📚 Repasa un poco más'}</h3>
+        <p>Has acertado <strong>${ok} de ${PREGUNTAS.length}</strong> preguntas.</p>
+        <button class="btn primary" id="q-again">🔁 Volver a empezar</button></div>`;
+      $('#q-count').textContent = `${ok}/${PREGUNTAS.length}`;
+      $('#q-again').onclick = () => { i = 0; ok = 0; render(); };
+      return;
+    }
+    const p = PREGUNTAS[i];
+    $('#q-count').textContent = `Pregunta ${i+1}/${PREGUNTAS.length}`;
+    box.innerHTML = `<div class="bar" style="margin-bottom:14px"><i style="width:${i/PREGUNTAS.length*100}%"></i></div>
+      <p class="quiz-q">${esc(p.q)}</p>
+      <div id="q-opts">${p.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+      <div id="q-fb"></div>`;
+    box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, good = k === p.a;
+      if (good) ok++;
+      box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.k === p.a) x.classList.add('good'); });
+      if (!good) b.classList.add('bad');
+      $('#q-fb').innerHTML = `<div class="note ${good?'ok':'error'}" style="margin-bottom:12px">${good?'✔ ¡Correcto!':'✘ No es esa.'} ${esc(p.x)}</div>
+        <button class="btn primary" id="q-next">${i+1 < PREGUNTAS.length ? 'Siguiente ➔' : 'Ver resultado ➔'}</button>`;
+      $('#q-next').onclick = () => { i++; render(); $('#repaso').scrollIntoView({block:'start'}); };
+    });
+  }
+  render();
+})();
+
+/* Menú: marca el apartado visible */
+(function(){
+  const links = [...document.querySelectorAll('.secnav a')];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => {
+        const on = a.getAttribute('href') === '#' + en.target.id;
+        a.classList.toggle('on', on);
+        if (on) { const n = a.parentElement; n.scrollLeft = a.offsetLeft - n.clientWidth/2 + a.offsetWidth/2; }
+      });
+    });
+  }, { rootMargin:'-40% 0px -55% 0px' });
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) obs.observe(s); });
+})();
+</script>
 </body>
 </html>
